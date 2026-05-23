@@ -1,26 +1,77 @@
 const cardFormEl = document.querySelector(".card-form");
 const allInputs = document.querySelectorAll("input");
+const successEl = document.querySelector(".success");
+const successBtn = document.querySelector(".success-btn");
+const allOnCards = document.querySelectorAll("[class*='on-card']");
+const initialValueCards = [];
 
+// Getting all inital value
+allOnCards.forEach((onCard) => {
+  let classOnCard = onCard.classList[0];
+  let content = onCard.textContent;
+
+  let obj = {
+    name: classOnCard,
+    textContent: content,
+  };
+
+  initialValueCards.push(obj);
+});
+
+// General reseting of the form
 cardFormEl?.reset();
 
+// Listening for submit event
 cardFormEl.addEventListener("submit", function (e) {
+  e.preventDefault();
+
   const inputData = new FormData(this);
   const data = Object.fromEntries(inputData);
 
   for (const key in data) {
     let inputEl = document.querySelector(`#${key}`);
-    let placeholder = inputEl.hasAttribute("placeholder");
+    let value = document.querySelector(`#${key}`).value.trim();
 
-    if (placeholder && placeholder.length > 0) {
-      e.preventDefault();
+    if (value.length === 0) {
       let errorPara = document.querySelector(`#${key}~p`);
       errorPara.textContent = `Can't be blank!`;
       errorPara.classList.remove("hidden");
       inputEl.classList.add("error-input");
+    } else {
+      showHideForm("hide");
     }
   }
 });
 
+// Toggle show/hide of the state with reset of it.
+function showHideForm(state) {
+  if (state === "hide") {
+    cardFormEl.classList.add("hidden");
+    successEl.classList.remove("hidden");
+    resetDataOnCard();
+  } else if (state === "show") {
+    cardFormEl.classList.remove("hidden");
+    successEl.classList.add("hidden");
+    cardFormEl?.reset();
+  }
+}
+
+// Reseting data on the UI cards
+function resetDataOnCard() {
+  allOnCards.forEach((onCard) => {
+    let initialData = initialValueCards.find(
+      (value) => value.name === onCard.classList[0],
+    );
+    onCard.textContent = initialData.textContent;
+  });
+}
+
+// Event listener for pressing succesBtn
+successBtn.addEventListener("click", () => {
+  showHideForm("show");
+});
+
+// Validation of the inputs
 allInputs.forEach((input) => {
   let regex = defRegex(input.name);
   let secondError = secondMessage(input.name);
@@ -31,9 +82,7 @@ allInputs.forEach((input) => {
   input.addEventListener("input", function () {
     if (input.name === "card-number") {
       let value = this.value.replace(/\s/g, "");
-      if (regex.test(value)) {
-        errorPara.textContent = `Wrong format, numbers only`;
-      }
+
       let formattedValue = value.match(/.{1,4}/g)?.join(" ") || "";
       this.value = formattedValue.substring(0, 19);
       let checkFormat =
@@ -65,6 +114,7 @@ allInputs.forEach((input) => {
   });
 });
 
+// Define regex for validation
 function defRegex(name) {
   let regex;
   switch (name) {
@@ -87,6 +137,7 @@ function defRegex(name) {
   return regex;
 }
 
+// Define second error message
 function secondMessage(name) {
   let error;
   switch (name) {
